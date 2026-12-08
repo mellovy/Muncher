@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Muncher</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="brand" title="Muncher">MUNCHER<span class="brand-dot"></span></div>
+
+    <nav class="nav" aria-label="Library navigation">
+      <div class="nav-section-label">Library</div>
+      <button class="nav-item" data-nav="all" title="All Games">
+        <span class="nav-ico" data-icon="grid"></span><span class="nav-text">All Games</span><span class="nav-count" id="countAll"></span>
+      </button>
+      <button class="nav-item" data-nav="stats" title="Library Stats">
+        <span class="nav-ico" data-icon="chart"></span><span class="nav-text">Library Stats</span>
+      </button>
+      <button class="nav-item" data-nav="clips" title="Clip Gallery">
+        <span class="nav-ico" data-icon="film"></span><span class="nav-text">Clip Gallery</span><span class="nav-count" id="countClips"></span>
+      </button>
+      <button class="nav-item" data-nav="favorites" title="Favorites">
+        <span class="nav-ico" data-icon="star"></span><span class="nav-text">Favorites</span><span class="nav-count" id="countFav"></span>
+      </button>
+
+      <div class="nav-section-label folders-label">
+        <span>Folders</span>
+        <button class="icon-btn xs" id="newFolderBtn" title="New folder" aria-label="New folder" data-icon="plus"></button>
+      </div>
+      <div id="folderList" class="folder-list"></div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <button class="nav-item" id="settingsBtn" title="Settings">
+        <span class="nav-ico" data-icon="gear"></span><span class="nav-text">Settings</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-titles">
+        <h1 id="viewTitle">All Games</h1>
+        <p id="viewSub"></p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn ghost" id="randomBtn" data-icon="dice">What should I play?</button>
+        <div class="searchbox">
+          <span class="search-ico" data-icon="search"></span>
+          <input id="searchInput" type="text" placeholder="Search games (Ctrl+F)" aria-label="Search games" autocomplete="off" spellcheck="false" />
+        </div>
+        <button class="btn primary" id="addGameBtn" data-icon="plus">Add game</button>
+      </div>
+    </header>
+
+    <div class="subbar" id="subbar"></div>
+
+    <div class="view-scroll" id="viewScroll">
+      <section class="view" id="libraryView">
+        <div class="grid" id="grid" aria-label="Game grid"></div>
+        <div class="empty" id="emptyState" hidden></div>
+      </section>
+      <section class="view" id="statsView" hidden></section>
+      <section class="view" id="clipsView" hidden></section>
+    </div>
+
+    <footer class="pagebar" id="pagebar" hidden></footer>
+  </main>
+</div>
+
+<!-- ================= CONTEXT MENU ================= -->
+<div id="ctxMenu" class="ctx-menu" role="menu" hidden></div>
+
+<!-- ================= DETAIL MODAL ================= -->
+<div class="modal-back" id="detailModal" hidden>
+  <div class="modal detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailName">
+    <button class="modal-x" data-close aria-label="Close"></button>
+    <div class="detail-banner" id="detailBanner">
+      <img class="banner-img" id="detailBannerImg" alt="" draggable="false" />
+      <div class="banner-chips" id="detailBannerChips"></div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-head">
+        <h2 id="detailName"></h2>
+        <div class="detail-actions">
+          <button class="btn primary" id="detailLaunch" data-icon="play">Launch</button>
+          <button class="icon-btn" id="detailFav" title="Toggle favorite" aria-label="Toggle favorite"></button>
+          <button class="icon-btn" id="detailEdit" title="Edit" aria-label="Edit game" data-icon="pencil"></button>
+          <button class="icon-btn" id="detailHide" title="Hide from library" aria-label="Hide from library" data-icon="eye-off"></button>
+          <button class="icon-btn danger-hover" id="detailDelete" title="Delete" aria-label="Delete game" data-icon="trash"></button>
+        </div>
+      </div>
+      <div class="detail-chips" id="detailChips"></div>
+      <div class="detail-cols">
+        <div class="detail-col">
+          <button class="detail-section-label section-toggle" id="toggleNotes" aria-expanded="false" aria-controls="notesBody">
+            <span>Notes</span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+          <div class="collapse-body" id="notesBody" hidden>
+            <textarea id="detailNotes" placeholder="Keep reminders, controls, save tips..." rows="6" aria-label="Game notes"></textarea>
+          </div>
+        </div>
+        <div class="detail-col">
+          <button class="detail-section-label section-toggle" id="toggleSessions" aria-expanded="false" aria-controls="sessionsBody">
+            <span>Session history <em class="sess-count" id="sessCount"></em></span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+          <div class="collapse-body" id="sessionsBody" hidden>
+            <ul class="session-list" id="detailSessions"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ADD / EDIT MODAL ================= -->
+<div class="modal-back" id="editModal" hidden>
+  <div class="modal edit-modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <button class="modal-x" data-close aria-label="Close"></button>
+    <h2 id="editTitle">Add game</h2>
+
+    <label class="field">
+      <span class="field-label">Name</span>
+      <input id="editName" type="text" placeholder="Game name" autocomplete="off" spellcheck="false" />
+    </label>
+
+    <label class="field">
+      <span class="field-label">Executable</span>
+      <span class="input-btn-row">
+        <input id="editPath" type="text" placeholder="C:\Games\Hades\Hades.exe" autocomplete="off" spellcheck="false" />
+        <button class="btn ghost" id="editBrowse" type="button">Browse</button>
+      </span>
+    </label>
+
+    <div class="field">
+      <span class="field-label">Artwork</span>
+      <div class="artwork-row">
+        <div class="artwork-preview" id="artPreview"></div>
+        <div class="artwork-actions">
+          <button class="btn ghost" id="artFetchBtn" type="button" data-icon="sparkle">Fetch art</button>
+          <button class="btn ghost" id="artHeaderBtn" type="button" data-icon="image">Header</button>
+          <button class="btn ghost" id="artUploadBtn" type="button" data-icon="upload">Upload</button>
+          <button class="btn ghost" id="artResetBtn" type="button" data-icon="undo">Reset</button>
+        </div>
+      </div>
+
+      <div class="crop" id="cropBox" hidden>
+        <div class="crop-stage" id="cropStage">
+          <img id="cropImg" alt="Crop preview" draggable="false" />
+        </div>
+        <div class="crop-controls">
+          <span class="crop-zoom-label">Zoom</span>
+          <input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1" aria-label="Zoom" />
+          <span id="cropZoomVal">1.0&times;</span>
+          <button class="btn ghost sm" id="cropCenter" type="button">Center</button>
+        </div>
+        <p class="hint">Drag the image to reposition. Saved as 920 &times; 430.</p>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn primary" id="editSave">Save game</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FOLDER MODAL ================= -->
+<div class="modal-back" id="folderModal" hidden>
+  <div class="modal folder-modal" role="dialog" aria-modal="true" aria-labelledby="folderTitle">
+    <button class="modal-x" data-close aria-label="Close"></button>
+    <h2 id="folderTitle">New folder</h2>
+
+    <label class="field">
+      <span class="field-label">Name</span>
+      <input id="folderName" type="text" placeholder="e.g. Soulslikes" autocomplete="off" spellcheck="false" />
+    </label>
+
+    <div class="field">
+      <span class="field-label">Color</span>
+      <div class="swatch-row" id="folderColors"></div>
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="folderPin" />
+      <span>Pin to top of sidebar</span>
+    </label>
+
+    <label class="check-row">
+      <input type="checkbox" id="folderLock" />
+      <span>Lock with a PIN <em>hides its games until unlocked</em></span>
+    </label>
+    <div class="field pin-field" id="pinField" hidden>
+      <span class="field-label">PIN code</span>
+      <input id="folderPinCode" type="text" inputmode="numeric" placeholder="1234" maxlength="12" autocomplete="off" />
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn primary" id="folderSave">Save folder</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PIN UNLOCK MODAL ================= -->
+<div class="modal-back" id="unlockModal" hidden>
+  <div class="modal unlock-modal" role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
+    <button class="modal-x" data-close aria-label="Close"></button>
+    <h2 id="unlockTitle">Locked folder</h2>
+    <p class="hint" id="unlockSub">Enter the PIN to reveal this folder's games.</p>
+    <input id="unlockPin" type="password" inputmode="numeric" placeholder="PIN" maxlength="12" autocomplete="off" aria-label="Folder PIN" />
+    <p class="unlock-error" id="unlockError" hidden>Wrong PIN — try again.</p>
+    <div class="modal-actions">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn primary" id="unlockGo">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= GENERIC CONFIRM MODAL ================= -->
+<div class="modal-back" id="confirmModal" hidden>
+  <div class="modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmBody" class="confirm-body"></p>
+    <label class="check-row" id="confirmCheckRow" hidden>
+      <input type="checkbox" id="confirmCheck" />
+      <span id="confirmCheckLabel"></span>
+    </label>
+    <div class="modal-actions">
+      <button class="btn ghost" id="confirmCancel">Cancel</button>
+      <button class="btn primary" id="confirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SETTINGS MODAL ================= -->
+<div class="modal-back" id="settingsModal" hidden>
+  <div class="modal settings-modal" role="dialog" aria-modal="true" aria-label="Settings">
+    <button class="modal-x" data-close aria-label="Close"></button>
+    <div class="settings-wrap">
+      <div class="settings-rail" role="tablist" aria-label="Settings sections">
+        <button class="settings-tab active" data-tab="general" role="tab">General</button>
+        <button class="settings-tab" data-tab="library" role="tab">Library</button>
+        <button class="settings-tab" data-tab="clips" role="tab">Clips</button>
+        <button class="settings-tab" data-tab="backup" role="tab">Backup</button>
+        <button class="settings-tab" data-tab="about" role="tab">About</button>
+      </div>
+      <div class="settings-panes">
+
+        <section class="settings-pane active" data-pane="general">
+          <h2>General</h2>
+
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <span class="field-label">Accent color</span>
+              <p class="settings-card-desc">Used across buttons, highlights, and glows.</p>
+            </div>
+            <div class="swatch-row" id="accentSwatches"></div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <span class="field-label">Theme</span>
+              <p class="settings-card-desc">Switches instantly — dark for late sessions, light for bright rooms.</p>
+            </div>
+            <div class="segmented" id="themeSegmented">
+              <button data-theme-opt="dark" class="active" data-icon="moon">Dark</button>
+              <button data-theme-opt="light" data-icon="sun">Light</button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <span class="field-label">Library layout</span>
+              <p class="settings-card-desc">How games are displayed on the home screen.</p>
+            </div>
+            <div class="segmented" id="layoutSegmented">
+              <button data-layout-opt="grid" class="active" data-icon="grid">Grid</button>
+              <button data-layout-opt="list" data-icon="list">List</button>
+              <button data-layout-opt="shelf" data-icon="image">Shelf</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-pane" data-pane="library">
+          <h2>Library</h2>
+          <div class="field">
+            <span class="field-label">Games folder</span>
+            <div class="well mono" id="gamesFolderWell">Not set</div>
+            <div class="btn-row">
+              <button class="btn ghost" id="setFolderBtn" data-icon="folder">Set folder</button>
+              <button class="btn ghost" id="scanBtn" data-icon="refresh">Scan library</button>
+            </div>
+            <p class="hint">Scanning picks up new executables and Steam games in the folder.</p>
+          </div>
+
+          <div class="field" id="storageSection">
+            <span class="field-label">Storage</span>
+            <div class="btn-row">
+              <button class="btn ghost" id="analyzeBtn" type="button" data-icon="chart">Analyze</button>
+            </div>
+            <div id="storageResults" hidden>
+              <div class="storage-total" id="storageTotal"></div>
+              <div class="storage-list" id="storageList"></div>
+              <p class="hint" id="storageMissingHint" hidden></p>
+            </div>
+          </div>
+
+          <div class="field" id="hiddenSection" hidden>
+            <span class="field-label">Hidden games <em id="hiddenCount"></em></span>
+            <div class="hidden-list" id="hiddenList"></div>
+          </div>
+        </section>
+
+        <section class="settings-pane" data-pane="clips">
+          <h2>Clips</h2>
+          <div class="hint warn-hint" id="ffmpegHint" hidden>ffmpeg was not found — instant replay is disabled. Install ffmpeg or bundle it with Muncher.</div>
+          <label class="check-row">
+            <input type="checkbox" id="replayToggle" />
+            <span>Instant replay buffer</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="audioToggle" />
+            <span>Record game audio with clips</span>
+          </label>
+          <div class="field">
+            <span class="field-label">Clip length</span>
+            <select id="clipLengthSelect">
+              <option value="15">15 seconds</option>
+              <option value="30">30 seconds</option>
+              <option value="60">60 seconds</option>
+              <option value="120">2 minutes</option>
+              <option value="300">5 minutes</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="field-label">Clip hotkey</span>
+            <select id="clipHotkeySelect"></select>
+            <p class="hint">Saves the buffered replay while a game is running.</p>
+          </div>
+          <div class="field">
+            <span class="field-label">Clips folder</span>
+            <div class="well mono" id="clipsDirWell">Not set</div>
+            <div class="btn-row">
+              <button class="btn ghost" id="setClipsDirBtn" data-icon="folder">Set folder…</button>
+              <button class="btn ghost" id="resetClipsDirBtn" data-icon="undo">Reset to default</button>
+              <button class="btn ghost" id="saveClipNowBtn" data-icon="film">Save clip now</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-pane" data-pane="backup">
+          <h2>Backup</h2>
+          <p class="hint">Your library (games, folders, notes, clips list and settings) saved as a JSON file.</p>
+          <div class="btn-row">
+            <button class="btn ghost" id="exportBtn" data-icon="download">Export library</button>
+            <button class="btn ghost" id="importBtn" data-icon="upload">Import library</button>
+          </div>
+        </section>
+
+        <section class="settings-pane" data-pane="about">
+          <h2>About</h2>
+          <div class="about-row">
+            <div>
+              <div class="about-name">Muncher</div>
+              <div class="about-ver" id="aboutVersion">Version —</div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="checkUpdatesBtn">Check for updates</button>
+            <button class="btn ghost" id="releasesBtn">Open releases page</button>
+          </div>
+          <p class="hint" id="updateStatusLine">Up to date.</p>
+          <div class="btn-row">
+            <button class="btn ghost" id="tutorialAgainBtn" data-icon="sparkle">Show tutorial again</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TUTORIAL MODAL ================= -->
+<div class="modal-back" id="tutorialModal" hidden>
+  <div class="modal tutorial-modal" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+    <button class="modal-x" data-close aria-label="Skip tutorial" title="Skip tutorial"></button>
+    <div class="tutorial-step-count" id="tutorialStepCount">STEP 1 OF 4</div>
+    <div class="tutorial-visual" id="tutorialVisual" data-icon="sparkle"></div>
+    <h2 id="tutorialTitle">Welcome to Muncher</h2>
+    <p class="tutorial-body" id="tutorialBody"></p>
+    <div class="tutorial-dots" id="tutorialDots"></div>
+    <div class="modal-actions tutorial-actions">
+      <button class="btn ghost" id="tutorialPrevBtn">Back</button>
+      <button class="btn primary" id="tutorialNextBtn">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= QUIT GUARD MODAL ================= -->
+<div class="modal-back" id="quitModal" hidden>
+  <div class="modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="quitTitle">
+    <h2 id="quitTitle">A game is still running</h2>
+    <p class="confirm-body">Quitting now may close the game unexpectedly. Quit Muncher anyway?</p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="quitStayBtn">Stay</button>
+      <button class="btn primary" id="quitAnywayBtn">Quit anyway</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TOASTS ================= -->
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

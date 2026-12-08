@@ -1,24 +1,33 @@
 ﻿# Muncher
 
-A lightweight Electron desktop launcher for organizing and launching your games.
-
-<img width="1369" height="834" alt="image" src="https://github.com/user-attachments/assets/0dbabac2-2dcb-4730-bf77-d2f985e4600c" />
+A lightweight native game launcher for Windows — Rust (Tauri 2) backend with a
+custom webview UI. Organize, launch, and track your games, with instant replay
+clipping.
 
 ## Features
 
-- Scan and add games from local folders or Steam
-- Custom game banners/artwork
-- Playtime tracking
+- Scan games from a local folder (`.exe`, `.lnk`, `.url`, Steam shortcuts) or import from Steam (with playtime history)
+- Three library layouts: Grid, List, and a Steam-style Shelf (portrait covers)
+- Custom artwork, favorites, PIN-lockable folders, hide/restore games, drag-to-reorder, multi-select bulk actions
+- Playtime tracking with session history and library stats
 - Global show/hide shortcut (`Ctrl+Shift+M`)
-- Clipping
+- Instant replay: rolling buffer, save the last 15–300 s with `Ctrl+Alt+C` (configurable), optional system audio
+- Clip gallery with thumbnail previews
+- In-app + overlay toasts
+- Backup / restore as JSON
 
-## Install
+## Build
 
-1. Download the installer (`Muncher Setup x.x.x.exe`) from [Releases](../../releases).
-2. Run it. Since the app isn't code-signed, Windows SmartScreen will likely show a **"Windows protected your PC"** warning.
-3. Click **More info**, then **Run anyway**.
-4. Follow the installer prompts.
+Requires Rust (stable, MSVC toolchain) and `ffmpeg.exe` on PATH for clip saving.
 
-## Errors
+```sh
+cargo build --manifest-path src-tauri/Cargo.toml          # dev
+cargo build --release --manifest-path src-tauri/Cargo.toml
+```
 
-- For JS exception errors, **run Muncher as administrator**
+To produce the installer (NSIS), install the Tauri CLI (`cargo install tauri-cli`)
+and run `cargo tauri build` from the repo root.
+
+## Data
+
+Library: `%APPDATA%\muncher\library.json` · Clips: default `%APPDATA%\muncher\clips\` (configurable in Settings) · Thumbnail cache: `%APPDATA%\muncher\clip-thumbs\`
